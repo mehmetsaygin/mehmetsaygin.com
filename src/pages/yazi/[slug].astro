@@ -16,6 +16,9 @@ const c = categories[post.data.category];
 const back = post.data.milestone ? `/#${post.id}` : '/yazilar';
 ---
 <Base title={post.data.title} description={post.data.summary ?? undefined} image={post.data.cover}>
+  <a class="close" href={back} id="close" aria-label="Kapat ve geri dön" title="Kapat (Esc)">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+  </a>
   <article class="narrow">
     <header class="post-head">
       <a class="back" href={back}>← {post.data.milestone ? "Timeline'a dön" : 'Yazılara dön'}</a>
@@ -35,4 +38,16 @@ const back = post.data.milestone ? `/#${post.id}` : '/yazilar';
       <span style="text-align:right">{next && <a href={`/yazi/${next.id}`}>{next.data.title} →</a>}</span>
     </nav>
   </article>
+  <script is:inline>
+    (function(){
+      var b=document.getElementById('close');
+      function go(e){
+        var r=document.referrer;
+        if(r&&new URL(r).origin===location.origin&&history.length>1){if(e)e.preventDefault();history.back();}
+        else if(!e){location.href=b.getAttribute('href');}
+      }
+      b.addEventListener('click',go);
+      document.addEventListener('keydown',function(e){if(e.key==='Escape')go();});
+    })();
+  </script>
 </Base>
