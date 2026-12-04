@@ -18,4 +18,15 @@ const posts = defineCollection({
   }),
 });
 
-export const collections = { posts };
+const anlar = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/anlar' }),
+  schema: z.object({
+    date: z.coerce.date(),
+    date_label: z.string().optional().nullable(),
+    photo: z.string().optional().nullable(),
+    caption: z.string(),
+    draft: z.boolean().default(false),
+  }),
+});
+
+export const collections = { posts, anlar };

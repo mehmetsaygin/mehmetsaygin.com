@@ -1,10 +1,18 @@
 ---
 import Base from '../layouts/Base.astro';
 import Card from '../components/Card.astro';
-import { getPosts } from '../data/posts';
+import MomentFig from '../components/Moment.astro';
+import { getPosts, getMoments } from '../data/posts';
 import { categories } from '../data/categories';
 import site from '../data/site.json';
 const posts = (await getPosts()).filter((p) => p.data.milestone);
+const moments = await getMoments();
+type Row = { kind: 'post'; d: number; p: (typeof posts)[number] } | { kind: 'moment'; d: number; m: (typeof moments)[number] };
+const rows: Row[] = [
+  ...posts.map((p) => ({ kind: 'post' as const, d: p.data.date.valueOf(), p })),
+  ...moments.map((m) => ({ kind: 'moment' as const, d: m.data.date.valueOf(), m })),
+].sort((a, b) => a.d - b.d);
+let n = 0;
 const used = Object.entries(categories).filter(([k]) => posts.some((p) => p.data.category === k));
 ---
 <Base>
@@ -16,19 +24,27 @@ const used = Object.entries(categories).filter(([k]) => posts.some((p) => p.data
     <div class="filters" id="filters">
       <button class="chip on" data-k="all">Hepsi</button>
       {used.map(([k, c]) => <button class="chip" data-k={k}><i style={`background:${c.color}`}></i>{c.label}</button>)}
+      {moments.length > 0 && <button class="chip" data-k="an"><i style="background:#151515"></i>Anlar</button>}
     </div>
     <div class="timeline" id="timeline">
-      {posts.map((p, i) => (
-        <div class={`tl-item${i % 2 ? ' right' : ''}${i === 0 ? ' first' : ''}`} id={p.id} data-k={p.data.category} style={`--dot:${categories[p.data.category].color}`}>
-          <Card post={p} />
-        </div>
-      ))}
+      {rows.map((r) => {
+        if (r.kind === 'moment') return <div class="tl-moment" id={`an-${r.m.id}`} data-k="an"><MomentFig m={r.m} /></div>;
+        const i = n++;
+        const p = r.p;
+        return (
+          <div class={`tl-item${i % 2 ? ' right' : ''}${i === 0 ? ' first' : ''}`} id={p.id} data-k={p.data.category} style={`--dot:${categories[p.data.category].color}`}>
+            <Card post={p} />
+          </div>
+        );
+      })}
     </div>
   </div>
+  <div class="lightbox" id="lightbox" hidden><img alt="" /></div>
   <script is:inline>
     (function(){
       var chips=document.querySelectorAll('#filters .chip');
       var items=document.querySelectorAll('#timeline .tl-item');
+      var moms=document.querySelectorAll('#timeline .tl-moment');
       function apply(k){
         var n=0;
         chips.forEach(function(c){c.classList.toggle('on',c.dataset.k===k)});
@@ -37,6 +53,7 @@ const used = Object.entries(categories).filter(([k]) => posts.some((p) => p.data
           it.hidden=!show;
           if(show){it.classList.toggle('right',n%2===1);it.classList.toggle('first',n===0);n++;}
         });
+        moms.forEach(function(m){m.hidden=!(k==='all'||k==='an')});
         var u=new URL(location.href);
         if(k==='all')u.searchParams.delete('k');else u.searchParams.set('k',k);
         history.replaceState(null,'',u.pathname+u.search+u.hash);
@@ -44,6 +61,12 @@ const used = Object.entries(categories).filter(([k]) => posts.some((p) => p.data
       chips.forEach(function(c){c.addEventListener('click',function(){apply(c.dataset.k)})});
       var start=new URLSearchParams(location.search).get('k');
       if(start&&document.querySelector('#filters [data-k="'+start+'"]'))apply(start);
+      var lb=document.getElementById('lightbox'),lbi=lb.querySelector('img');
+      document.querySelectorAll('.m-photo').forEach(function(b){b.addEventListener('click',function(){
+        if(!b.dataset.src)return; lbi.src=b.dataset.src; lbi.alt=b.querySelector('img').alt; lb.hidden=false;
+      })});
+      lb.addEventListener('click',function(){lb.hidden=true});
+      document.addEventListener('keydown',function(e){if(e.key==='Escape')lb.hidden=true});
     })();
   </script>
 </Base>

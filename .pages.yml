@@ -68,6 +68,34 @@ content:
         label: Metin
         type: rich-text
 
+  - name: anlar
+    label: Anlar (tek fotoğraf)
+    type: collection
+    path: src/content/anlar
+    filename: "{year}-{month}-{day}.md"
+    view:
+      fields: [date, caption]
+      default: { sort: date, order: desc }
+    fields:
+      - name: date
+        label: Tarih
+        type: date
+        required: true
+      - name: date_label
+        label: Tarih yazısı (isteğe bağlı)
+        type: string
+      - name: photo
+        label: Fotoğraf
+        type: image
+      - name: caption
+        label: Kısa not
+        type: text
+        required: true
+      - name: draft
+        label: Taslak (yayınlama)
+        type: boolean
+        default: false
+
   - name: site
     label: Site ayarları
     type: file
