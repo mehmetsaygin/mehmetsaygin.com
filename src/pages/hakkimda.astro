@@ -1,0 +1,13 @@
+---
+import Base from '../layouts/Base.astro';
+import site from '../data/site.json';
+---
+<Base title="Hakkımda">
+  <div class="narrow">
+    <header class="post-head"><h1>Hakkımda</h1></header>
+    <div class="prose">
+      {site.about.split('\n').filter(Boolean).map((para) => <p>{para}</p>)}
+      {site.email && <p>İletişim: <a href={`mailto:${site.email}`}>{site.email}</a></p>}
+    </div>
+  </div>
+</Base>

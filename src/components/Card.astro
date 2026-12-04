@@ -1,0 +1,19 @@
+---
+import { categories } from '../data/categories';
+import { when, type Post } from '../data/posts';
+interface Props { post: Post }
+const { post } = Astro.props;
+const c = categories[post.data.category];
+---
+<a class="card" href={`/yazi/${post.id}`}>
+  {post.data.cover && <img class="cover" src={post.data.cover} alt="" loading="lazy" />}
+  <div class="body">
+    <div class="when">{when(post)}</div>
+    <h3>{post.data.title}</h3>
+    {post.data.summary && <p>{post.data.summary}</p>}
+    <div class="meta">
+      <span class="tag"><i style={`background:${c.color}`}></i>{c.label}</span>
+      <span class="more">Detay →</span>
+    </div>
+  </div>
+</a>

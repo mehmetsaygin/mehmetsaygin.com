@@ -1,0 +1,96 @@
+media:
+  input: public/images
+  output: /images
+
+content:
+  - name: posts
+    label: Yazılar
+    type: collection
+    path: src/content/posts
+    filename: "{year}-{primary}.md"
+    view:
+      fields: [title, date, category, milestone]
+      default: { sort: date, order: desc }
+    fields:
+      - name: title
+        label: Başlık
+        type: string
+        required: true
+      - name: date
+        label: Tarih
+        type: date
+        required: true
+      - name: date_label
+        label: Tarih yazısı (isteğe bağlı, örn. "1990'lar")
+        type: string
+      - name: category
+        label: Kategori
+        type: select
+        required: true
+        options:
+          values:
+            - { value: cizgi, label: Çizgi }
+            - { value: animasyon, label: Animasyon }
+            - { value: oyun, label: Oyun }
+            - { value: kitap, label: Kitap }
+            - { value: foto, label: Foto }
+            - { value: yazi, label: Yazı }
+      - name: milestone
+        label: Kilometre taşı (timeline'da göster)
+        type: boolean
+        default: false
+      - name: summary
+        label: Kısa özet (kartta görünür)
+        type: text
+      - name: cover
+        label: Kapak fotoğrafı
+        type: image
+      - name: gallery
+        label: Galeri
+        type: image
+        list: true
+      - name: links
+        label: Linkler
+        type: object
+        list: true
+        fields:
+          - name: label
+            label: Yazı
+            type: string
+          - name: url
+            label: Adres
+            type: string
+      - name: draft
+        label: Taslak (yayınlama)
+        type: boolean
+        default: false
+      - name: body
+        label: Metin
+        type: rich-text
+
+  - name: site
+    label: Site ayarları
+    type: file
+    path: src/data/site.json
+    fields:
+      - name: name
+        label: İsim
+        type: string
+      - name: tagline
+        label: Alt başlık
+        type: string
+      - name: about
+        label: Hakkımda metni
+        type: text
+      - name: email
+        label: E-posta (boş bırakılırsa gösterilmez)
+        type: string
+      - name: social
+        label: Sosyal linkler
+        type: object
+        list: true
+        fields:
+          - name: label
+            type: string
+          - name: url
+            type: string

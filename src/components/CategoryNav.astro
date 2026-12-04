@@ -1,0 +1,11 @@
+---
+import { categories } from '../data/categories';
+import type { Post } from '../data/posts';
+interface Props { posts: Post[]; active?: string }
+const { posts, active } = Astro.props;
+const used = Object.entries(categories).filter(([k]) => posts.some((p) => p.data.category === k));
+---
+<div class="filters">
+  <a class={`chip${!active ? ' on' : ''}`} href="/yazilar">Hepsi</a>
+  {used.map(([k, c]) => <a class={`chip${active === k ? ' on' : ''}`} href={`/kategori/${k}`}><i style={`background:${c.color}`}></i>{c.label}</a>)}
+</div>

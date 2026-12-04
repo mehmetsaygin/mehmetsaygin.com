@@ -1,0 +1,12 @@
+import { getCollection, type CollectionEntry } from 'astro:content';
+export type Post = CollectionEntry<'posts'>;
+export async function getPosts() {
+  const all = await getCollection('posts', ({ data }) => !data.draft);
+  return all.sort((a, b) => a.data.date.valueOf() - b.data.date.valueOf());
+}
+const months = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+export function when(p: Post) {
+  if (p.data.date_label) return p.data.date_label;
+  const d = p.data.date;
+  return `${months[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+}

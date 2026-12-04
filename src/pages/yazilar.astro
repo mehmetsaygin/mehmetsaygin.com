@@ -1,0 +1,14 @@
+---
+import Base from '../layouts/Base.astro';
+import Card from '../components/Card.astro';
+import CategoryNav from '../components/CategoryNav.astro';
+import { getPosts } from '../data/posts';
+const posts = (await getPosts()).reverse();
+---
+<Base title="Yazılar">
+  <section class="wrap hero"><h1>Yazılar</h1><p>Çizgiler, oyunlar, kitaplar, fotoğraflar ve notlar.</p></section>
+  <div class="wrap">
+    <CategoryNav posts={posts} />
+    <div class="list">{posts.map((p) => <Card post={p} />)}</div>
+  </div>
+</Base>

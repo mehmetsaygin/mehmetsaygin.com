@@ -1,0 +1,49 @@
+---
+import Base from '../layouts/Base.astro';
+import Card from '../components/Card.astro';
+import { getPosts } from '../data/posts';
+import { categories } from '../data/categories';
+import site from '../data/site.json';
+const posts = (await getPosts()).filter((p) => p.data.milestone);
+const used = Object.entries(categories).filter(([k]) => posts.some((p) => p.data.category === k));
+---
+<Base>
+  <section class="wrap hero">
+    <h1>{site.name}</h1>
+    <p>{site.tagline}</p>
+  </section>
+  <div class="wrap">
+    <div class="filters" id="filters">
+      <button class="chip on" data-k="all">Hepsi</button>
+      {used.map(([k, c]) => <button class="chip" data-k={k}><i style={`background:${c.color}`}></i>{c.label}</button>)}
+    </div>
+    <div class="timeline" id="timeline">
+      {posts.map((p, i) => (
+        <div class={`tl-item${i % 2 ? ' right' : ''}${i === 0 ? ' first' : ''}`} id={p.id} data-k={p.data.category} style={`--dot:${categories[p.data.category].color}`}>
+          <Card post={p} />
+        </div>
+      ))}
+    </div>
+  </div>
+  <script is:inline>
+    (function(){
+      var chips=document.querySelectorAll('#filters .chip');
+      var items=document.querySelectorAll('#timeline .tl-item');
+      function apply(k){
+        var n=0;
+        chips.forEach(function(c){c.classList.toggle('on',c.dataset.k===k)});
+        items.forEach(function(it){
+          var show=k==='all'||it.dataset.k===k;
+          it.hidden=!show;
+          if(show){it.classList.toggle('right',n%2===1);it.classList.toggle('first',n===0);n++;}
+        });
+        var u=new URL(location.href);
+        if(k==='all')u.searchParams.delete('k');else u.searchParams.set('k',k);
+        history.replaceState(null,'',u.pathname+u.search+u.hash);
+      }
+      chips.forEach(function(c){c.addEventListener('click',function(){apply(c.dataset.k)})});
+      var start=new URLSearchParams(location.search).get('k');
+      if(start&&document.querySelector('#filters [data-k="'+start+'"]'))apply(start);
+    })();
+  </script>
+</Base>

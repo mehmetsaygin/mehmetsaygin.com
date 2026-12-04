@@ -1,0 +1,23 @@
+---
+import Base from '../../layouts/Base.astro';
+import Card from '../../components/Card.astro';
+import CategoryNav from '../../components/CategoryNav.astro';
+import { getPosts } from '../../data/posts';
+import { categories, type CategoryKey } from '../../data/categories';
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return Object.keys(categories)
+    .filter((k) => posts.some((p) => p.data.category === k))
+    .map((cat) => ({ params: { cat } }));
+}
+const cat = Astro.params.cat as CategoryKey;
+const all = (await getPosts()).reverse();
+const posts = all.filter((p) => p.data.category === cat);
+---
+<Base title={categories[cat].label}>
+  <section class="wrap hero"><h1>{categories[cat].label}</h1></section>
+  <div class="wrap">
+    <CategoryNav posts={all} active={cat} />
+    <div class="list">{posts.map((p) => <Card post={p} />)}</div>
+  </div>
+</Base>
