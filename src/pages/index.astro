@@ -2,15 +2,17 @@
 import Base from '../layouts/Base.astro';
 import Card from '../components/Card.astro';
 import MomentFig from '../components/Moment.astro';
-import { getPosts, getMoments } from '../data/posts';
+import { getPosts, getMoments, getNotes } from '../data/posts';
 import { categories } from '../data/categories';
 import site from '../data/site.json';
 const posts = (await getPosts()).filter((p) => p.data.milestone);
 const moments = await getMoments();
-type Row = { kind: 'post'; d: number; p: (typeof posts)[number] } | { kind: 'moment'; d: number; m: (typeof moments)[number] };
+const notes = await getNotes();
+type Row = { kind: 'post'; d: number; p: (typeof posts)[number] } | { kind: 'moment'; d: number; m: (typeof moments)[number] } | { kind: 'note'; d: number; t: (typeof notes)[number] };
 const rows: Row[] = [
   ...posts.map((p) => ({ kind: 'post' as const, d: p.data.date.valueOf(), p })),
   ...moments.map((m) => ({ kind: 'moment' as const, d: m.data.date.valueOf(), m })),
+  ...notes.map((t) => ({ kind: 'note' as const, d: t.data.date.valueOf(), t })),
 ].sort((a, b) => a.d - b.d);
 let n = 0;
 const used = Object.entries(categories).filter(([k]) => posts.some((p) => p.data.category === k));
@@ -24,10 +26,11 @@ const used = Object.entries(categories).filter(([k]) => posts.some((p) => p.data
     <div class="filters" id="filters">
       <button class="chip on" data-k="all">Hepsi</button>
       {used.map(([k, c]) => <button class="chip" data-k={k}><i style={`background:${c.color}`}></i>{c.label}</button>)}
-      {moments.length > 0 && <button class="chip" data-k="an"><i style="background:#151515"></i>Anlar</button>}
+      {(moments.length > 0 || notes.length > 0) && <button class="chip" data-k="an"><i style="background:#151515"></i>Anlar</button>}
     </div>
     <div class="timeline" id="timeline">
       {rows.map((r) => {
+        if (r.kind === 'note') return <div class="tl-note" data-k="an"><span>{r.t.data.text}</span></div>;
         if (r.kind === 'moment') return <div class="tl-moment" id={`an-${r.m.id}`} data-k="an"><MomentFig m={r.m} /></div>;
         const i = n++;
         const p = r.p;
@@ -44,7 +47,7 @@ const used = Object.entries(categories).filter(([k]) => posts.some((p) => p.data
     (function(){
       var chips=document.querySelectorAll('#filters .chip');
       var items=document.querySelectorAll('#timeline .tl-item');
-      var moms=document.querySelectorAll('#timeline .tl-moment');
+      var moms=document.querySelectorAll('#timeline .tl-moment, #timeline .tl-note');
       function apply(k){
         var n=0;
         chips.forEach(function(c){c.classList.toggle('on',c.dataset.k===k)});

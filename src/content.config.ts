@@ -29,4 +29,13 @@ const anlar = defineCollection({
   }),
 });
 
-export const collections = { posts, anlar };
+const notlar = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/notlar' }),
+  schema: z.object({
+    date: z.coerce.date(),
+    text: z.string(),
+    draft: z.boolean().default(false),
+  }),
+});
+
+export const collections = { posts, anlar, notlar };

@@ -96,6 +96,29 @@ content:
         type: boolean
         default: false
 
+  - name: notlar
+    label: Kısa notlar (sadece yazı)
+    type: collection
+    path: src/content/notlar
+    filename: "{year}-{month}-{day}-{primary}.md"
+    view:
+      fields: [text, date]
+      primary: text
+      default: { sort: date, order: desc }
+    fields:
+      - name: text
+        label: Yazı
+        type: string
+        required: true
+      - name: date
+        label: Tarih (sadece sıralama için, sitede görünmez)
+        type: date
+        required: true
+      - name: draft
+        label: Taslak (yayınlama)
+        type: boolean
+        default: false
+
   - name: site
     label: Site ayarları
     type: file
