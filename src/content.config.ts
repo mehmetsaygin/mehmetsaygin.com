@@ -34,6 +34,7 @@ const notlar = defineCollection({
   schema: z.object({
     date: z.coerce.date(),
     text: z.string(),
+    color: z.enum(['kum','pembe','mavi','yesil','lila']).optional().nullable(),
     draft: z.boolean().default(false),
   }),
 });

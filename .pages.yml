@@ -114,6 +114,16 @@ content:
         label: Tarih (sadece sıralama için, sitede görünmez)
         type: date
         required: true
+      - name: color
+        label: Kutu rengi (boş bırakılırsa sırayla)
+        type: select
+        options:
+          values:
+            - { value: kum, label: Kum }
+            - { value: pembe, label: Pembe }
+            - { value: mavi, label: Mavi }
+            - { value: yesil, label: Yeşil }
+            - { value: lila, label: Lila }
       - name: draft
         label: Taslak (yayınlama)
         type: boolean

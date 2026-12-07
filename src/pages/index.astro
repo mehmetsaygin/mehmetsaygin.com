@@ -15,6 +15,8 @@ const rows: Row[] = [
   ...notes.map((t) => ({ kind: 'note' as const, d: t.data.date.valueOf(), t })),
 ].sort((a, b) => a.d - b.d);
 let n = 0;
+let noteN = 0;
+const pastels = ['kum', 'mavi', 'pembe', 'yesil', 'lila'];
 const used = Object.entries(categories).filter(([k]) => posts.some((p) => p.data.category === k));
 ---
 <Base>
@@ -30,7 +32,7 @@ const used = Object.entries(categories).filter(([k]) => posts.some((p) => p.data
     </div>
     <div class="timeline" id="timeline">
       {rows.map((r) => {
-        if (r.kind === 'note') return <div class="tl-note" data-k="an"><span>{r.t.data.text}</span></div>;
+        if (r.kind === 'note') { const c = r.t.data.color ?? pastels[(noteN++) % pastels.length]; return <div class="tl-note" data-k="an"><span class={`p-${c}`}>{r.t.data.text}</span></div>; }
         if (r.kind === 'moment') return <div class="tl-moment" id={`an-${r.m.id}`} data-k="an"><MomentFig m={r.m} /></div>;
         const i = n++;
         const p = r.p;
